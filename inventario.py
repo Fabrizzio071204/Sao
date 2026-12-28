@@ -4,7 +4,10 @@ from pathlib import Path
 
 OBJETOS = {"Cabeza": [None, "Casco", "Visor"],
            "Arma": [None, "Espada", "Daga"],
-           "Cuerpo": [None, "Abrigo", "Armadura"]}
+           "Cuerpo": [None, "Abrigo", "Armadura"],
+           "Manos": [None, "Guantes"],
+           "Escudo": [None, "Escudo"],
+           "Pies": [None, "Botas"]}
 
 
 class Inventario:
@@ -23,7 +26,3 @@ class Inventario:
         opciones = OBJETOS[ranura]
         self.equipo[ranura] = opciones[(opciones.index(self.equipo[ranura]) + 1) % len(opciones)]
         self.archivo.write_text(json.dumps(self.equipo))
-
-    def etiquetas(self):
-        """{texto del botón: ranura}"""
-        return {objeto or ranura: ranura for ranura, objeto in self.equipo.items()}

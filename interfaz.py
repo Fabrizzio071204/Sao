@@ -56,7 +56,7 @@ def cajas(img, lista, activo, insignia=False):
             cv2.circle(img, centro, 18, BLANCO if elegido else GRIS, -1, cv2.LINE_AA)
             texto(img, nombre[0], centro[0] - 8, centro[1] + 7, 0.6, NARANJA if elegido else BLANCO)
             sangria = 56
-        texto(img, nombre, x + sangria, y + 34, 0.65, BLANCO if elegido else GRIS)
+        texto(img, nombre, x + sangria, y + h // 2 + 8, 0.65, BLANCO if elegido else GRIS)
 
 
 def flecha(img, punta, direccion):
@@ -68,10 +68,10 @@ def flecha(img, punta, direccion):
 
 
 def panel(img, x, y, titulo):
-    cv2.rectangle(img, (x + 4, y + 4), (x + 304, y + 244), (150, 150, 150), -1)
-    cv2.rectangle(img, (x, y), (x + 300, y + 240), BLANCO, -1)
+    cv2.rectangle(img, (x + 4, y + 4), (x + 324, y + 364), (150, 150, 150), -1)
+    cv2.rectangle(img, (x, y), (x + 320, y + 360), BLANCO, -1)
     texto(img, titulo, x + 15, y + 34, 0.8, GRIS)
-    cv2.line(img, (x + 15, y + 46), (x + 285, y + 46), GRIS, 1, cv2.LINE_AA)
+    cv2.line(img, (x + 15, y + 46), (x + 305, y + 46), GRIS, 1, cv2.LINE_AA)
 
 
 def barra_vida(img, nombre, nivel, hp):
@@ -84,16 +84,24 @@ def barra_vida(img, nombre, nivel, hp):
     texto(img, f"Nv.{nivel}  {int(hp * 100)}/100", 300, 86, 0.6)
 
 
+RANURAS = {  # ranura: (posición en el panel, punto del cuerpo)
+    "Cabeza": ((55, 90), (160, 105)), "Cuerpo": ((45, 180), (160, 165)),
+    "Manos": ((55, 270), (124, 222)), "Arma": ((265, 90), (196, 222)),
+    "Escudo": ((275, 180), (182, 150)), "Pies": ((265, 270), (178, 312))}
+
+
 def silueta(img, x, y, equipo):
-    """Figura con un punto conectado a cada ranura."""
-    cv2.circle(img, (x, y + 14), 14, GRIS, -1, cv2.LINE_AA)
-    cuerpo = [(-22, 32), (22, 32), (30, 100), (20, 102), (13, 62), (15, 105), (22, 168),
-              (9, 168), (0, 114), (-9, 168), (-22, 168), (-15, 105), (-13, 62), (-20, 102),
-              (-30, 100)]
-    cv2.fillPoly(img, [np.array([(x + i, y + j) for i, j in cuerpo], np.int32)], GRIS, cv2.LINE_AA)
-    uniones = {"Cabeza": ((0, 8), 10), "Arma": ((25, 96), 72), "Cuerpo": ((0, 55), 134)}
-    for ranura, ((dx, dy), fila) in uniones.items():
-        inicio, fin = (x + dx, y + dy), (x + 65, y + fila)
-        cv2.line(img, inicio, fin, (130, 130, 130), 1, cv2.LINE_AA)
-        cv2.circle(img, inicio, 4, BLANCO, -1, cv2.LINE_AA)
-        cv2.circle(img, fin, 7, NARANJA if equipo[ranura] else GRIS, -1, cv2.LINE_AA)
+    """Figura al centro y ranuras redondas alrededor."""
+    cv2.circle(img, (x + 160, y + 102), 20, GRIS, -1, cv2.LINE_AA)
+    cuerpo = [(-31, 45), (31, 45), (42, 140), (28, 143), (18, 87), (21, 147), (31, 235),
+              (13, 235), (0, 160), (-13, 235), (-31, 235), (-21, 147), (-18, 87), (-28, 143),
+              (-42, 140)]
+    puntos = np.array([(x + 160 + i, y + 85 + j) for i, j in cuerpo], np.int32)
+    cv2.fillPoly(img, [puntos], GRIS, cv2.LINE_AA)
+    for ranura, ((nx, ny), (bx, by)) in RANURAS.items():
+        nodo, union = (x + nx, y + ny), (x + bx, y + by)
+        cv2.line(img, nodo, union, (130, 130, 130), 1, cv2.LINE_AA)
+        cv2.circle(img, union, 4, BLANCO, -1, cv2.LINE_AA)
+        cv2.circle(img, nodo, 19, GRIS, 2, cv2.LINE_AA)
+        cv2.circle(img, nodo, 12, NARANJA if equipo[ranura] else GRIS, -1, cv2.LINE_AA)
+        texto(img, equipo[ranura] or ranura, nodo[0] - 32, nodo[1] + 38, 0.45, GRIS)

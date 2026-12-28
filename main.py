@@ -8,7 +8,7 @@ from mediapipe.tasks.python import BaseOptions, vision
 
 import config as c
 from gestos import Gestos, Seleccion, anclar, dedos, distancia, pose
-from interfaz import barra_vida, cajas, circulos, flecha, panel, silueta, texto
+from interfaz import RANURAS, barra_vida, cajas, circulos, flecha, panel, silueta, texto
 from inventario import Inventario
 from red import Chat
 from sonidos import crear, sonar
@@ -66,25 +66,27 @@ def main():
 
             botones = [(n, ax, ay + i * int(alto * 0.15))
                        for i, n in enumerate(c.MENU)] if abierto else []
-            sub = [(n, ax + 70, ay - 26 + i * 62, 200, 52)
+            sub = [(n, ax + 70, ay - 28 + i * 68, 220, 58)
                    for i, n in enumerate(c.MENU[seccion])] if seccion else []
             # paneles: a la izquierda del menú si caben, si no a la derecha
-            px = ax - 360 if ax >= 370 else min(ax + 290, ancho - 310)
+            px = ax - 380 if ax >= 390 else min(ax + 310, ancho - 330)
+            py = max(100, ay - 60)
             rapidos = [(m, px, ay - 26 + i * 62, 260, 52)
                        for i, m in enumerate(c.RAPIDOS)] if detalle == "Nuevo" else []
-
-            ranuras = inv.etiquetas() if detalle == "Equipo" else {}
-            huecos = [(n, px + 130, ay + 34 + i * 62, 160, 52) for i, n in enumerate(ranuras)]
 
             dedo, objetivo = (p[8] if p else None), None
             if dedo:
                 for n, x, y in botones:
                     if distancia(dedo, (x, y)) <= 40:
                         objetivo = ("menu", n)
-                for tipo, lista in (("sub", sub), ("enviar", rapidos), ("equipar", huecos)):
+                for tipo, lista in (("sub", sub), ("enviar", rapidos)):
                     for caja in lista:
                         if dentro(dedo, caja):
                             objetivo = (tipo, caja[0])
+            if dedo and detalle == "Equipo":
+                for ranura, ((nx, ny), _) in RANURAS.items():
+                    if distancia(dedo, (px + nx, py + ny)) <= 22:
+                        objetivo = ("equipar", ranura)
             elegido = sel.actualizar(objetivo, t)
             if elegido:
                 tipo, nombre = elegido
@@ -92,7 +94,7 @@ def main():
                 if tipo == "menu":
                     seccion, detalle = nombre, "Equipo" if nombre == "Perfil" else None
                 elif tipo == "equipar":
-                    inv.cambiar(ranuras[nombre])
+                    inv.cambiar(nombre)
                 elif tipo == "sub":
                     detalle = nombre
                 else:
@@ -110,18 +112,17 @@ def main():
                     flecha(capa, (ax + 50, max(sub[0][2] + 14, min(fila, sub[-1][2] + 38))), -1)
             cajas(capa, rapidos, None)
             if detalle and detalle != "Nuevo":
-                x, y = px, ay - 26
+                x, y = px, py
                 lineas = list(chat.historial) if detalle == "Bandeja" else c.INFO.get(detalle, [" "])
-                panel(capa, x, y, detalle)
+                panel(capa, x, y, c.NOMBRE if detalle == "Equipo" else detalle)
                 if seccion:
                     izquierda = x < ax
-                    flecha(capa, (x + 318 if izquierda else x - 18, max(y + 20, min(fila, y + 220))),
+                    flecha(capa, (x + 338 if izquierda else x - 18, max(y + 20, min(fila, y + 340))),
                            1 if izquierda else -1)
                 for i, linea in enumerate(lineas or ["Sin mensajes"]):
                     texto(capa, linea, x + 15, y + 90 + i * 40, 0.65, c.GRIS)
             if detalle == "Equipo":
-                silueta(capa, px + 65, ay + 50, inv.equipo)
-                cajas(capa, huecos, None)
+                silueta(capa, px, py, inv.equipo)
             cv2.addWeighted(capa, 0.82, img, 0.18, 0, img)
 
             if dedo:
