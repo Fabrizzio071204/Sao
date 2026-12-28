@@ -1,4 +1,4 @@
-from gestos import Gestos, Seleccion, pose
+from gestos import Gestos, Seleccion, anclar, pose
 
 
 def mano(y=200, estirados=(True, False, False, False)):
@@ -30,3 +30,9 @@ def test_mano_quieta_no_abre():
 def test_seleccion_una_sola_vez():
     s = Seleccion(1.0)
     assert [s.actualizar("a", t) for t in (0, 0.5, 1.1, 1.5)] == [None, None, "a", None]
+
+
+def test_menu_nunca_se_sale():
+    for dedo in [(0, 0), (1279, 0), (0, 719), (1279, 719), (640, 360)]:
+        x, y = anclar(dedo, 1280, 720)
+        assert 50 <= x <= 1000 and 90 <= y <= 346

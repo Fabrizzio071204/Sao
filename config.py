@@ -4,7 +4,7 @@ ASSETS = Path(__file__).parent / "assets"
 NOMBRE, NIVEL, HP, PUERTO = "Fab", 1, 0.85, 50555
 ESPERA = 1.0       # segundos encima para elegir
 MANO_MIN = 0.08    # tamaño mínimo de la mano (fracción del alto)
-MENU = {"Perfil": ["Estado", "Logros"], "Mensajes": ["Bandeja", "Nuevo"],
+MENU = {"Perfil": ["Estado", "Equipo", "Logros"], "Mensajes": ["Bandeja", "Nuevo"],
         "Mapa": ["Zona"], "Ajustes": ["Sonido"]}
 INFO = {"Estado": ["HP 85/100", "Nivel 1"], "Logros": ["Primer gesto"],
         "Zona": ["Piso 1"], "Sonido": ["Activado"]}
