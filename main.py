@@ -7,6 +7,7 @@ import mediapipe as mp
 from mediapipe.tasks.python import BaseOptions, vision
 
 import config as c
+from ajustes import OPCIONES, Ajustes
 from gestos import Gestos, Seleccion, anclar, dedos, distancia, pose
 from interfaz import RANURAS, barra_vida, cajas, circulos, flecha, panel, silueta, texto
 from inventario import Inventario
@@ -39,6 +40,7 @@ def main():
     abierto, seccion, detalle, desde, debug = False, None, None, 0, False
     ax, ay = 0, 0
     inv = Inventario()
+    aj = Ajustes()
     inicio = time.monotonic()
 
     with vision.HandLandmarker.create_from_options(opciones) as detector:
@@ -56,10 +58,12 @@ def main():
             if r.hand_landmarks:
                 p = [(int(m.x * ancho), int(m.y * alto)) for m in r.hand_landmarks[0]]
 
+            gestos.factor, sel.espera = aj.valor("Sensibilidad"), aj.valor("Tiempo")
             accion = gestos.actualizar(p, alto, t, abierto)
             if accion:
                 abierto, seccion, detalle, desde = accion == "abrir", None, None, t
-                sonar(accion)
+                if aj.valor("Sonido"):
+                    sonar(accion)
                 if abierto:
                     ax, ay = anclar(p[8], ancho, alto)
             chat.recibir()
@@ -90,12 +94,15 @@ def main():
             elegido = sel.actualizar(objetivo, t)
             if elegido:
                 tipo, nombre = elegido
-                sonar("elegir")
+                if aj.valor("Sonido"):
+                    sonar("elegir")
                 if tipo == "menu":
                     seccion, detalle = nombre, "Equipo" if nombre == "Perfil" else None
                 elif tipo == "equipar":
                     inv.cambiar(nombre)
                 elif tipo == "sub":
+                    if nombre in OPCIONES and detalle == nombre:
+                        aj.cambiar(nombre)
                     detalle = nombre
                 else:
                     chat.enviar(nombre)
@@ -119,6 +126,8 @@ def main():
                     izquierda = x < ax
                     flecha(capa, (x + 338 if izquierda else x - 18, max(y + 20, min(fila, y + 340))),
                            1 if izquierda else -1)
+                if detalle in OPCIONES:
+                    lineas = [aj.elegido[detalle], "Elige otra vez: cambia"]
                 for i, linea in enumerate(lineas or ["Sin mensajes"]):
                     texto(capa, linea, x + 15, y + 90 + i * 40, 0.65, c.GRIS)
             if detalle == "Equipo":

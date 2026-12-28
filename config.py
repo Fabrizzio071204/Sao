@@ -5,7 +5,7 @@ NOMBRE, NIVEL, HP, PUERTO = "Fab", 1, 0.85, 50555
 ESPERA = 1.0       # segundos encima para elegir
 MANO_MIN = 0.08    # tamaño mínimo de la mano (fracción del alto)
 MENU = {"Perfil": ["Estado", "Equipo", "Logros"], "Mensajes": ["Bandeja", "Nuevo"],
-        "Mapa": ["Zona"], "Ajustes": ["Sonido"]}
+        "Mapa": ["Zona"], "Ajustes": ["Sonido", "Sensibilidad", "Tiempo"]}
 INFO = {"Estado": ["HP 85/100", "Nivel 1"], "Logros": ["Primer gesto"],
         "Zona": ["Piso 1"], "Sonido": ["Activado"]}
 RAPIDOS = ["Hola!", "Duelo?", "Voy en camino", "GG"]

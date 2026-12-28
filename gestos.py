@@ -27,6 +27,7 @@ class Gestos:
         self.cuadros = self.fallos = 0
         self.palma_desde = None
         self.ultimo = -9.0
+        self.factor = 1.0  # menor = más sensible
 
     def actualizar(self, p, alto, t, abierto):
         """Devuelve "abrir", "cerrar" o None."""
@@ -55,11 +56,11 @@ class Gestos:
         while t - self.rastro[0][0] > (0.4 if abierto else 0.8):
             self.rastro.popleft()
         if not abierto:
-            if y - min(r[2] for r in self.rastro) > alto * 0.10:
+            if y - min(r[2] for r in self.rastro) > alto * 0.10 * self.factor:
                 return self._listo("abrir", t)
         else:
             _, x0, y0 = max(self.rastro, key=lambda r: r[2])
-            if y0 - y > alto * 0.22 and abs(x - x0) < (y0 - y) * 0.6:
+            if y0 - y > alto * 0.22 * self.factor and abs(x - x0) < (y0 - y) * 0.6:
                 return self._listo("cerrar", t)
         return None
 
