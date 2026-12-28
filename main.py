@@ -10,6 +10,7 @@ import config as c
 from gestos import Gestos, Seleccion, dedos, distancia, pose
 from interfaz import cajas, circulos, texto
 from red import Chat
+from sonidos import crear, sonar
 
 URL = ("https://storage.googleapis.com/mediapipe-models/hand_landmarker/"
        "hand_landmarker/float16/1/hand_landmarker.task")
@@ -29,6 +30,7 @@ def main():
         base_options=BaseOptions(model_asset_buffer=modelo.read_bytes()),
         running_mode=vision.RunningMode.VIDEO, num_hands=1,
         min_hand_detection_confidence=0.5, min_tracking_confidence=0.5)
+    crear()
     cam = cv2.VideoCapture(0)
     cam.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
     cam.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
@@ -54,6 +56,7 @@ def main():
             accion = gestos.actualizar(p, alto, t, abierto)
             if accion:
                 abierto, seccion, detalle, desde = accion == "abrir", None, None, t
+                sonar(accion)
             chat.recibir()
 
             bx = int(ancho * 0.55)
@@ -76,6 +79,7 @@ def main():
             elegido = sel.actualizar(objetivo, t)
             if elegido:
                 tipo, nombre = elegido
+                sonar("elegir")
                 if tipo == "menu":
                     seccion, detalle = nombre, None
                 elif tipo == "sub":
