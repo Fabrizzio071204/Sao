@@ -24,6 +24,10 @@ def icono(img, nombre, x, y, color):
     elif nombre == "Mapa":
         cv2.drawMarker(img, (x, y), color, cv2.MARKER_DIAMOND, 36, 2, cv2.LINE_AA)
         cv2.circle(img, (x, y), 4, color, -1, cv2.LINE_AA)
+    elif nombre == "Apps":
+        for dx in (-15, 3):
+            for dy in (-15, 3):
+                cv2.rectangle(img, (x + dx, y + dy), (x + dx + 12, y + dy + 12), color, -1)
     else:  # Ajustes: tres deslizadores
         for dy, perilla in ((-11, 7), (0, -6), (11, 3)):
             cv2.line(img, (x - 17, y + dy), (x + 17, y + dy), color, 2, cv2.LINE_AA)

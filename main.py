@@ -8,6 +8,7 @@ from mediapipe.tasks.python import BaseOptions, vision
 
 import config as c
 from ajustes import OPCIONES, Ajustes
+from apps import abrir
 from gestos import Gestos, Seleccion, anclar, dedos, distancia, pose
 from interfaz import RANURAS, barra_vida, cajas, circulos, flecha, panel, silueta, texto
 from inventario import Inventario
@@ -71,11 +72,11 @@ def main():
                 if abierto:
                     logro = "abrir"
                 if abierto:
-                    ax, ay = anclar(p[8], ancho, alto)
+                    ax, ay = anclar(p[8], ancho, alto, len(c.MENU))
             if orden.is_set():  # "system call": abre los ajustes
                 orden.clear()
                 abierto, seccion, detalle, desde = True, "Ajustes", None, t
-                ax, ay = anclar(p[8] if p else (ancho // 2, alto // 2), ancho, alto)
+                ax, ay = anclar(p[8] if p else (ancho // 2, alto // 2), ancho, alto, len(c.MENU))
                 if aj.valor("Sonido"):
                     sonar("abrir")
                 logro = "voz"
@@ -114,6 +115,10 @@ def main():
                 elif tipo == "equipar":
                     inv.cambiar(nombre)
                     logro = "equipar"
+                elif tipo == "sub" and nombre in c.APPS:
+                    ok = abrir(c.APPS[nombre])
+                    aviso, aviso_hasta = (f"Abriendo {nombre}" if ok else f"No pude abrir {nombre}"), t + 3
+                    abierto, seccion = False, None  # evita abrir otra sin querer
                 elif tipo == "sub":
                     if nombre in OPCIONES and detalle == nombre:
                         aj.cambiar(nombre)

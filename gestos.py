@@ -89,10 +89,10 @@ class Seleccion:
         return min((t - self.desde) / self.espera, 1)
 
 
-def anclar(dedo, ancho, alto):
+def anclar(dedo, ancho, alto, botones=4):
     """Primer botón junto al dedo (sin taparlo) y con todo dentro de la pantalla."""
     x, y = dedo
     ax = x + 90 if x + 90 <= ancho - 280 else x - 130
     ax = max(50, min(ax, ancho - 280))
-    ay = max(90, min(y - int(alto * 0.2), alto - int(alto * 0.45) - 50))
+    ay = max(90, min(y - int(alto * 0.2), alto - int(alto * 0.15 * (botones - 1)) - 50))
     return ax, ay
