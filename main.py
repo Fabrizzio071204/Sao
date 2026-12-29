@@ -15,7 +15,7 @@ from inventario import Inventario
 from progreso import LOGROS, Progreso
 from red import Chat
 from sonidos import crear, sonar
-from voz import escuchar
+from voz import Comandos, escuchar
 
 URL = ("https://storage.googleapis.com/mediapipe-models/hand_landmarker/"
        "hand_landmarker/float16/1/hand_landmarker.task")
@@ -45,7 +45,7 @@ def main():
     inv = Inventario()
     aj = Ajustes()
     prog, aviso, aviso_hasta, logro = Progreso(), "", 0, None
-    orden = escuchar()
+    oidas, voz = escuchar(c.VOZ), Comandos(c.VOZ)
     inicio = time.monotonic()
 
     with vision.HandLandmarker.create_from_options(opciones) as detector:
@@ -73,21 +73,26 @@ def main():
                     logro = "abrir"
                 if abierto:
                     ax, ay = anclar(p[8], ancho, alto, len(c.MENU))
-            if orden.is_set():  # "system call": abre los ajustes
-                orden.clear()
-                abierto, seccion, detalle, desde = True, "Ajustes", None, t
-                ax, ay = anclar(p[8] if p else (ancho // 2, alto // 2), ancho, alto, len(c.MENU))
+            orden = None if oidas.empty() else voz.interpretar(oidas.get(), t)
+            if orden:
+                logro, desde, detalle = "voz", t, None
+                if orden in c.APPS:
+                    ok = abrir(c.APPS[orden])
+                    aviso, aviso_hasta = (f"Abriendo {orden}" if ok else f"No pude abrir {orden}"), t + 3
+                    abierto, seccion = False, None
+                else:
+                    abierto, seccion = True, "Ajustes" if orden == "Ajustes" else "Apps"
+                    ax, ay = anclar(p[8] if p else (ancho // 2, alto // 2), ancho, alto, len(c.MENU))
                 if aj.valor("Sonido"):
                     sonar("abrir")
-                logro = "voz"
             chat.recibir()
 
             botones = [(n, ax, ay + i * int(alto * 0.15))
                        for i, n in enumerate(c.MENU)] if abierto else []
-            sub = [(n, ax + 70, ay - 28 + i * 68, 220, 58)
+            sub = [(n, ax + 70, ay - 28 + i * 68, 270, 58)
                    for i, n in enumerate(c.MENU[seccion])] if seccion else []
             # paneles: a la izquierda del menú si caben, si no a la derecha
-            px = ax - 380 if ax >= 390 else min(ax + 310, ancho - 330)
+            px = ax - 380 if ax >= 390 else min(ax + 360, ancho - 330)
             py = max(100, ay - 60)
             rapidos = [(m, px, ay - 26 + i * 62, 260, 52)
                        for i, m in enumerate(c.RAPIDOS)] if detalle == "Nuevo" else []
