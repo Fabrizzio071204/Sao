@@ -13,6 +13,7 @@ from interfaz import RANURAS, barra_vida, cajas, circulos, flecha, panel, siluet
 from inventario import Inventario
 from red import Chat
 from sonidos import crear, sonar
+from voz import escuchar
 
 URL = ("https://storage.googleapis.com/mediapipe-models/hand_landmarker/"
        "hand_landmarker/float16/1/hand_landmarker.task")
@@ -41,6 +42,7 @@ def main():
     ax, ay = 0, 0
     inv = Inventario()
     aj = Ajustes()
+    orden = escuchar()
     inicio = time.monotonic()
 
     with vision.HandLandmarker.create_from_options(opciones) as detector:
@@ -66,6 +68,12 @@ def main():
                     sonar(accion)
                 if abierto:
                     ax, ay = anclar(p[8], ancho, alto)
+            if orden.is_set():  # "system call": abre los ajustes
+                orden.clear()
+                abierto, seccion, detalle, desde = True, "Ajustes", None, t
+                ax, ay = anclar(p[8] if p else (ancho // 2, alto // 2), ancho, alto)
+                if aj.valor("Sonido"):
+                    sonar("abrir")
             chat.recibir()
 
             botones = [(n, ax, ay + i * int(alto * 0.15))
