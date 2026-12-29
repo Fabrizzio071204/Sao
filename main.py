@@ -11,6 +11,7 @@ from ajustes import OPCIONES, Ajustes
 from gestos import Gestos, Seleccion, anclar, dedos, distancia, pose
 from interfaz import RANURAS, barra_vida, cajas, circulos, flecha, panel, silueta, texto
 from inventario import Inventario
+from progreso import LOGROS, Progreso
 from red import Chat
 from sonidos import crear, sonar
 from voz import escuchar
@@ -42,6 +43,7 @@ def main():
     ax, ay = 0, 0
     inv = Inventario()
     aj = Ajustes()
+    prog, aviso, aviso_hasta, logro = Progreso(), "", 0, None
     orden = escuchar()
     inicio = time.monotonic()
 
@@ -67,6 +69,8 @@ def main():
                 if aj.valor("Sonido"):
                     sonar(accion)
                 if abierto:
+                    logro = "abrir"
+                if abierto:
                     ax, ay = anclar(p[8], ancho, alto)
             if orden.is_set():  # "system call": abre los ajustes
                 orden.clear()
@@ -74,6 +78,7 @@ def main():
                 ax, ay = anclar(p[8] if p else (ancho // 2, alto // 2), ancho, alto)
                 if aj.valor("Sonido"):
                     sonar("abrir")
+                logro = "voz"
             chat.recibir()
 
             botones = [(n, ax, ay + i * int(alto * 0.15))
@@ -108,16 +113,28 @@ def main():
                     seccion, detalle = nombre, "Equipo" if nombre == "Perfil" else None
                 elif tipo == "equipar":
                     inv.cambiar(nombre)
+                    logro = "equipar"
                 elif tipo == "sub":
                     if nombre in OPCIONES and detalle == nombre:
                         aj.cambiar(nombre)
                     detalle = nombre
                 else:
                     chat.enviar(nombre)
+                    logro = "mensaje"
                     detalle = "Bandeja"
 
             capa = img.copy()
-            barra_vida(capa, c.NOMBRE, c.NIVEL, c.HP)
+            if logro:
+                nuevo = prog.lograr(logro)
+                if nuevo:
+                    aviso, aviso_hasta = nuevo, t + 3
+                logro = None
+            barra_vida(capa, c.NOMBRE, prog.nivel, c.HP)
+            cv2.rectangle(capa, (40, 68), (240, 74), (80, 80, 80), -1)
+            cv2.rectangle(capa, (40, 68), (40 + 2 * (prog.xp % 100), 74), c.NARANJA, -1)
+            if t < aviso_hasta:
+                cv2.rectangle(capa, (ancho // 2 - 240, alto - 90), (ancho // 2 + 240, alto - 35), c.BLANCO, -1)
+                texto(capa, aviso, ancho // 2 - 220, alto - 54, 0.75, c.NARANJA)
             if botones:
                 circulos(capa, botones, seccion, t - desde)
             cajas(capa, sub, detalle, insignia=True)
@@ -136,6 +153,10 @@ def main():
                            1 if izquierda else -1)
                 if detalle in OPCIONES:
                     lineas = [aj.elegido[detalle], "Elige otra vez: cambia"]
+                if detalle == "Logros":
+                    lineas = [LOGROS[h] for h in prog.hechos] or ["Aun no hay logros"]
+                if detalle == "Estado":
+                    lineas = [f"HP {int(c.HP * 100)}/100", f"Nivel {prog.nivel}", f"XP {prog.xp}"]
                 for i, linea in enumerate(lineas or ["Sin mensajes"]):
                     texto(capa, linea, x + 15, y + 90 + i * 40, 0.65, c.GRIS)
             if detalle == "Equipo":
